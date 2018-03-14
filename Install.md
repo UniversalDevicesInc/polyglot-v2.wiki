@@ -1,0 +1,106 @@
+### Installation instructions
+
+The steps are outlined directly for the Raspberry Pi, specifically the 3 or 3b models which were used to test. This has also worked on the original Raspberry Pi (Armv6) as well. A pre-built script is [here](https://github.com/Einstein42/udi-polyglotv2/raw/master/scripts/install.sh) to do all the heavy lifting for you. This install procedure was tested using a clean install of [Rasbian Stretch Lite](https://www.raspberrypi.org/downloads/raspbian/). Version **September 2017** at time of writing.
+
+To Install Using the script (This will do EVERYTHING for you):
+```
+# Run the Install Script
+wget -qO - https://raw.githubusercontent.com/UniversalDevicesInc/polyglot-v2/master/scripts/install.sh | bash -e
+
+```
+
+You do NOT need to proceed with theses instructions if you ran the script above. This is all done for you.
+
+The manual steps are listed here as well.
+
+Steps overview:
+ - Install MongoDB
+ - Install Polyglot-v2
+
+##### Prerequisites
+
+[MongoDB](https://www.mongodb.com/)
+
+```
+# Update your sources
+sudo apt-get update -qy
+
+# Install the MongoDB Server / git / Python3 / Curl
+sudo apt-get -qqy install mongodb-server git python3-pip python3-dev curl
+
+# Check MongoDB Status
+systemctl status mongodb
+
+● mongodb.service - An object/document-oriented database
+   Loaded: loaded (/lib/systemd/system/mongodb.service; enabled)
+   Active: active (running) since Thu 2017-07-13 03:35:41 UTC; 25min ago
+     Docs: man:mongod(1)
+ Main PID: 431 (mongod)
+   CGroup: /system.slice/mongodb.service
+           └─431 /usr/bin/mongod --config /etc/mongodb.conf
+```
+
+##### Polyglot
+
+Now the good stuff. Let's install Polyglot! Login as the user that is going to run Polyglot (pi or whatever you choose). Polyglot does NOT need to be run as root! (PLEASE DO NOT RUN POLYGLOT AS ROOT)
+
+```
+# Create a polyglot directory
+mkdir polyglot
+
+# Enter polyglot directory
+cd polyglot
+
+# Get the Polyglot binary. This example is for armv7 Raspberry Pi 3/3b. (armv6 is RPi 1/Nano and x64 is most x86 linux boxes)
+# If you don't know which one to get run the command 'lscpu' and look at the top line. 'Architecture'
+wget -q https://s3.amazonaws.com/polyglotv2/binaries/polyglot-v2-linux-armv7.tar.gz
+
+# Extract the archive
+tar -zxf polyglot-v2-linux-armv7.tar.gz
+
+# Run Polyglot normally:
+./polyglot-v2-linux-armv7
+
+# OR
+
+# Run Polyglot with debug logging turned on:
+NODE_ENV=development ./polyglot-v2-linux-armv7
+```
+
+To start Polyglot on Boot do the following:
+```
+# Get base systemd script from the GitHub repository
+wget -q https://raw.githubusercontent.com/UniversalDevicesInc/polyglot-v2/master/scripts/polyglot-v2.service
+
+# Edit it for your system
+nano polyglot-v2.service
+
+# Modify the following sections in the polyglot-v2.service file
+# Replace <PWD> with the current directory that the polyglot binary resides in.
+# Replace <USER> with the user you want polyglot to run as
+# Replace <FILE> with the FULL path to the polyglot binary. e.g. /home/pi/polyglot/polyglot-v2-linux-armv7
+
+# One the above changes are done to the polyglot-v2.service file, move it to the systemd unit folder
+sudo mv polyglot-v2.service /lib/systemd/system/
+
+# Add the service then start polyglot-v2
+sudo systemctl enable polyglot-v2
+sudo systemctl start polyglot-v2
+```
+
+Verify that Polyglot is running
+```
+# Check Polyglot status
+sudo systemctl status polyglot-v2.service
+
+● polyglot-v2.service - polyglot-v2
+   Loaded: loaded (/lib/systemd/system/polyglot-v2.service; enabled)
+   Active: active (running) since Thu 2017-07-13 04:38:53 UTC; 10min ago
+ Main PID: 1647 (node)
+   CGroup: /system.slice/polyglot-v2.service
+           └─1647 node /usr/local/bin/polyglot-v2
+
+Jul 13 04:38:53 raspberrypi systemd[1]: Started polyglot-v2.
+```
+
+Default username and password are both `admin`
